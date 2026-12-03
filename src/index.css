@@ -3,30 +3,14 @@
 @tailwind utilities;
 
 @layer base {
-  body {
-    @apply bg-[#030303] text-slate-300 antialiased;
-    font-family: 'Inter Tight', 'Inter', system-ui, sans-serif;
-  }
+  body { @apply bg-bone text-ink font-sans antialiased; font-variant-numeric: tabular-nums; }
+  ::selection { background: #9FE3C0; color: #08140F; }
+  :focus-visible { outline: 2px solid #0F5C46; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 }
 
 @layer components {
-  .glass-container {
-    @apply bg-white/[0.02] backdrop-blur-3xl border border-white/[0.08] shadow-[0_25px_50px_-12px_rgba(0,0,0,0.8)];
-  }
-
-  .glass-card-inner {
-    @apply bg-white/[0.03] border border-white/[0.1] rounded-3xl p-6;
-  }
-
-  .emerald-glow-soft {
-    box-shadow: 0 0 50px -10px rgba(16, 185, 129, 0.15);
-  }
-
-  .ripple {
-    @apply absolute rounded-full border border-emerald-500/20 animate-ping;
-  }
-}
-
-.bg-obsidian-main {
-  background: radial-gradient(circle at 50% -10%, #0d121f 0%, #030303 100%);
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 text-[15px] font-medium transition active:scale-[.98] disabled:opacity-40 disabled:pointer-events-none; }
+  .btn-solid { @apply bg-ink text-paper hover:bg-forest; }
+  .btn-line { @apply border border-line text-ink hover:bg-ink/5; }
 }
