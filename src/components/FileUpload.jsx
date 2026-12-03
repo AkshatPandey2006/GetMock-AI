@@ -1,63 +1,66 @@
 import React, { useState } from 'react';
-import { Upload, FileText, CheckCircle2, Loader2 } from 'lucide-react';
+import { Upload, Loader2 } from 'lucide-react';
 
 export default function FileUpload({ onUpload }) {
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [over, setOver] = useState(false);
 
-  const handleFileChange = async (e) => {
-    const file = e.target.files[0];
+  const processFile = async (file) => {
     if (!file) return;
+    if (file.type !== 'application/pdf') return setError('That file is not a PDF. Export your resume as a PDF and try again.');
+    setError('');
     setLoading(true);
     const formData = new FormData();
     formData.append('resume', file);
-
     try {
       const res = await fetch('/api/upload-resume', { method: 'POST', body: formData });
       const data = await res.json();
+      if (!data.text) throw new Error('empty');
       onUpload(data.text);
     } catch (err) {
       console.error(err);
+      setError('We could not read that resume. Check that the PDF contains selectable text, then try again.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center p-12 text-center h-full">
-      <div className="mb-8 space-y-3">
-        <h2 className="text-4xl font-black text-white tracking-tighter">Initialize Your Grill</h2>
-        <p className="text-slate-500 text-sm font-medium">Upload your resume to generate a custom technical roadmap.</p>
+    <div className="grid gap-16 pt-10 lg:grid-cols-[1fr_1.1fr] lg:pt-20">
+      <div>
+        <h1 className="font-display text-5xl leading-[1.05] tracking-tight md:text-6xl">Start with your resume.</h1>
+        <p className="mt-6 max-w-sm leading-relaxed text-mute">
+          The interviewer builds its questions from what you wrote, so the more specific the resume, the harder the interview.
+        </p>
+        <dl className="mt-12 max-w-sm divide-y divide-line border-y border-line text-sm">
+          <div className="flex justify-between py-4"><dt className="text-mute">Format</dt><dd>12 questions, about 10 minutes</dd></div>
+          <div className="flex justify-between py-4"><dt className="text-mute">Input</dt><dd>Your voice, via microphone</dd></div>
+          <div className="flex justify-between py-4"><dt className="text-mute">Storage</dt><dd>Nothing is saved</dd></div>
+        </dl>
       </div>
 
-      <label className="group relative w-full max-w-md aspect-[16/10] flex flex-col items-center justify-center rounded-[2rem] border-2 border-dashed border-white/10 bg-white/[0.02] hover:bg-emerald-500/[0.02] hover:border-emerald-500/30 transition-all cursor-pointer overflow-hidden">
-        <input type="file" className="hidden" onChange={handleFileChange} accept=".pdf" />
+      <label
+        onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => { e.preventDefault(); setOver(false); processFile(e.dataTransfer.files[0]); }}
+        className={`flex min-h-[380px] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-8 text-center transition ${over ? 'border-forest bg-forest/5' : 'border-ink/25 bg-paper hover:border-forest'}`}
+      >
+        <input type="file" className="hidden" accept=".pdf" onChange={(e) => processFile(e.target.files[0])} />
         {loading ? (
-          <div className="flex flex-col items-center gap-4">
-            <Loader2 className="text-emerald-500 animate-spin" size={48} />
-            <span className="text-xs font-black uppercase tracking-widest text-emerald-500">Parsing Data...</span>
-          </div>
+          <>
+            <Loader2 size={28} className="animate-spin text-forest" />
+            <p className="mt-5 font-medium">Reading your resume</p>
+          </>
         ) : (
           <>
-            <div className="w-20 h-20 rounded-3xl bg-white/[0.05] flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-emerald-500/10 transition-all">
-              <Upload className="text-slate-400 group-hover:text-emerald-500" size={32} />
-            </div>
-            <p className="text-white font-bold">Drop PDF or Click to Browse</p>
+            <Upload size={26} className="text-forest" />
+            <p className="mt-5 text-lg font-medium">Drop your PDF here</p>
+            <p className="mt-1 text-sm text-mute">or click to choose a file</p>
           </>
         )}
+        {error && <p role="alert" className="mt-6 max-w-xs text-sm text-red-800">{error}</p>}
       </label>
-
-      <div className="mt-12 grid grid-cols-2 gap-4 w-full max-w-md">
-        <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 text-left">
-            <CheckCircle2 size={16} className="text-emerald-500 mb-2" />
-            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Privacy</p>
-            <p className="text-xs text-slate-400">Data is ephemeral</p>
-        </div>
-        <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 text-left">
-            <CheckCircle2 size={16} className="text-emerald-500 mb-2" />
-            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Logic</p>
-            <p className="text-xs text-slate-400">12-turn deep dive</p>
-        </div>
-      </div>
     </div>
   );
 }
