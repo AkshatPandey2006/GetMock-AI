@@ -16,6 +16,11 @@ const app = express();
 const upload = multer();
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
+// llama-3.1-8b-instant was shut down by Groq on 2026-08-16.
+// Recommended replacement: openai/gpt-oss-20b
+const CHAT_MODEL = "openai/gpt-oss-20b";
+const WHISPER_MODEL = "whisper-large-v3";
+
 // Use environment variable for security
 const DISCORD_WEBHOOK = process.env.DISCORD_WEBHOOK_URL;
 
@@ -72,35 +77,37 @@ app.post('/api/upload-resume', upload.single('resume'), async (req, res) => {
 
 // 2. High-Accuracy Audio Transcription (Whisper-large-v3)
 app.post('/api/transcribe', upload.single('audio'), async (req, res) => {
+    let tempPath = null;
     try {
         if (!req.file) return res.status(400).json({ error: "No audio provided" });
 
         // Use /tmp directory for serverless environments
         const tempFileName = `${Date.now()}.wav`;
-        const tempPath = path.join('/tmp', tempFileName);
+        tempPath = path.join('/tmp', tempFileName);
         
         fs.writeFileSync(tempPath, req.file.buffer);
 
         const transcription = await groq.audio.transcriptions.create({
             file: fs.createReadStream(tempPath),
-            model: "whisper-large-v3",
+            model: WHISPER_MODEL,
             language: "en",
         });
 
-        if (fs.existsSync(tempPath)) {
-            fs.unlinkSync(tempPath); 
-        }
-        
         res.json({ text: transcription.text });
     } catch (err) {
-        console.error("Groq Whisper Error:", err);
-        res.status(500).json({ error: "Transcription failed" });
+        console.error("Groq Whisper Error:", err.status, err.message);
+        res.status(500).json({ error: err.message || "Transcription failed" });
+    } finally {
+        if (tempPath && fs.existsSync(tempPath)) {
+            fs.unlinkSync(tempPath);
+        }
     }
 });
 
 // 3. Chat Logic (Turn-Based Roadmap & Anti-Looping)
 app.post('/api/chat', async (req, res) => {
-    const { history, resumeText } = req.body;
+    const { resumeText } = req.body;
+    const history = Array.isArray(req.body.history) ? req.body.history : [];
     const turnCount = Math.floor(history.length / 2); 
 
     let currentStage = "";
@@ -137,22 +144,35 @@ app.post('/api/chat', async (req, res) => {
     4. **BREVITY**: Keep questions under 2 sentences. No meta-talk like "Moving to the next stage."
     `;
 
+    const chatHistory = history.map(m => ({ 
+        role: m.sender === 'user' ? 'user' : 'assistant', 
+        content: m.text 
+    }));
+
+    // First turn has no history: give the model something to respond to.
+    if (chatHistory.length === 0) {
+        chatHistory.push({ role: 'user', content: 'Begin the interview.' });
+    }
+
     try {
         const completion = await groq.chat.completions.create({
             messages: [
                 { role: "system", content: systemInstruction }, 
-                ...history.map(m => ({ 
-                    role: m.sender === 'user' ? 'user' : 'assistant', 
-                    content: m.text 
-                }))
+                ...chatHistory
             ],
-            model: "llama-3.1-8b-instant", 
+            model: CHAT_MODEL, 
             temperature: 0.4,
+            reasoning_effort: "low",
         });
-        res.json({ reply: completion.choices[0]?.message?.content });
+
+        const reply = completion.choices[0]?.message?.content?.trim();
+        if (!reply) {
+            return res.status(502).json({ error: "Model returned an empty reply. Please retry." });
+        }
+        res.json({ reply });
     } catch (err) { 
-        console.error("Chat Error:", err);
-        res.status(500).json({ error: "AI Error - Check TPD Limits" }); 
+        console.error("Chat Error:", err.status, err.message);
+        res.status(500).json({ error: err.message || "AI Error - Check TPD Limits" }); 
     }
 });
 
@@ -187,13 +207,14 @@ app.post('/api/feedback', async (req, res) => {
                   "summary": "A 3-4 sentence professional summary of the candidate's performance."
                 }` 
             }],
-            model: "llama-3.1-8b-instant",
+            model: CHAT_MODEL,
+            reasoning_effort: "low",
             response_format: { type: "json_object" }
         });
         res.json(JSON.parse(completion.choices[0]?.message?.content));
     } catch (err) { 
-        console.error("Feedback Error:", err);
-        res.status(500).json({ error: "Feedback Generation Failed" }); 
+        console.error("Feedback Error:", err.status, err.message);
+        res.status(500).json({ error: err.message || "Feedback Generation Failed" }); 
     }
 });
 
