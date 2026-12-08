@@ -2,15 +2,54 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --base: 10 10 11;
+  --surface: 18 18 20;
+  --raised: 27 27 31;
+  --fg: 237 237 240;
+  --mute: 138 138 150;
+  --accent: 198 244 50;
+  --on-accent: 10 10 11;
+  --warn: 255 178 36;
+  --bad: 255 107 107;
+}
+
+/* Reports print in light mode so nobody burns a tank of black ink */
+@media print {
+  :root {
+    --base: 255 255 255;
+    --surface: 247 247 247;
+    --raised: 238 238 238;
+    --fg: 17 17 20;
+    --mute: 100 100 110;
+    --accent: 63 98 18;
+    --on-accent: 255 255 255;
+  }
+  .no-print { display: none !important; }
+}
+
 @layer base {
-  body { @apply bg-bone text-ink font-sans antialiased; font-variant-numeric: tabular-nums; }
-  ::selection { background: #9FE3C0; color: #08140F; }
-  :focus-visible { outline: 2px solid #0F5C46; outline-offset: 3px; }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body { @apply bg-base text-fg font-sans antialiased; font-variant-numeric: tabular-nums; }
+  ::selection { background: rgb(var(--accent)); color: rgb(var(--on-accent)); }
+  :focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
 }
 
 @layer components {
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 text-[15px] font-medium transition active:scale-[.98] disabled:opacity-40 disabled:pointer-events-none; }
-  .btn-solid { @apply bg-ink text-paper hover:bg-forest; }
-  .btn-line { @apply border border-line text-ink hover:bg-ink/5; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition active:scale-[.98] disabled:pointer-events-none disabled:opacity-40; }
+  .btn-primary { @apply bg-accent text-on-accent hover:brightness-110; }
+  .btn-ghost { @apply border border-line-strong text-fg hover:bg-fg/5; }
+  .eyebrow { @apply font-mono text-[11px] uppercase tracking-[0.14em] text-mute; }
+  .card { @apply rounded-xl border border-line bg-surface; }
+  .kbd { @apply rounded border border-line-strong bg-raised px-1.5 py-0.5 font-mono text-[11px] text-fg; }
+  .bg-grid {
+    background-image:
+      linear-gradient(rgb(var(--fg) / 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--fg) / 0.045) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
 }

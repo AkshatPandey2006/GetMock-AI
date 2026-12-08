@@ -1,13 +1,21 @@
 import { useState, useEffect, useRef } from 'react';
-import { Mic, Send } from 'lucide-react';
+import { Mic, Send, Volume2, SkipForward, FileText, X } from 'lucide-react';
+import Logo from './Logo';
+
+const TOTAL_TURNS = 12;
+const SESSION_SECONDS = 600;
 
 export default function InterviewChat({ resumeText, onEnd }) {
   const [messages, setMessages] = useState([]);
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(600);
+  const [timeLeft, setTimeLeft] = useState(SESSION_SECONDS);
   const [processing, setProcessing] = useState(false);
+  const [phase, setPhase] = useState('');
   const [error, setError] = useState('');
+  const [recSeconds, setRecSeconds] = useState(0);
+  const [confirmEnd, setConfirmEnd] = useState(false);
+  const [showTranscript, setShowTranscript] = useState(false);
 
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
@@ -19,9 +27,20 @@ export default function InterviewChat({ resumeText, onEnd }) {
   const onEndRef = useRef(onEnd);
   const lastRequestRef = useRef(null);
   const startedRef = useRef(false);
+  const finishedRef = useRef(false);
+  const toggleRef = useRef(null);
+  const disabledRef = useRef(false);
 
   messagesRef.current = messages;
   onEndRef.current = onEnd;
+
+  // Ends the session exactly once, whether by timer, the AI wrapping up, or the user.
+  const finish = (history) => {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
+    synth?.cancel();
+    onEndRef.current(history);
+  };
 
   useEffect(() => {
     if (!startedRef.current) {
@@ -29,25 +48,46 @@ export default function InterviewChat({ resumeText, onEnd }) {
       requestReply([], true);
     }
     return () => {
-      synth.cancel();
+      synth?.cancel();
       if (mediaRecorderRef.current) mediaRecorderRef.current.stream.getTracks().forEach((t) => t.stop());
     };
   }, []);
 
+  // Wall-clock based, so background-tab throttling can't stretch the session
   useEffect(() => {
+    const endAt = Date.now() + SESSION_SECONDS * 1000;
     const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) { clearInterval(timer); onEndRef.current(messagesRef.current); return 0; }
-        return prev - 1;
-      });
-    }, 1000);
+      const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+      setTimeLeft(left);
+      if (left === 0) { clearInterval(timer); finish(messagesRef.current); }
+    }, 500);
     return () => clearInterval(timer);
   }, []);
 
-  useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages, processing]);
+  useEffect(() => {
+    if (!isListening) return;
+    setRecSeconds(0);
+    const t = setInterval(() => setRecSeconds((s) => s + 1), 1000);
+    return () => clearInterval(t);
+  }, [isListening]);
+
+  useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages, processing, showTranscript]);
+
+  // Space toggles recording
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.code !== 'Space' || e.repeat) return;
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
+      e.preventDefault();
+      if (!disabledRef.current) toggleRef.current?.();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const speakText = (text) => {
-    if (!text) return;
+    if (!text || !synth) return;
     synth.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.onstart = () => setIsSpeaking(true);
@@ -56,10 +96,13 @@ export default function InterviewChat({ resumeText, onEnd }) {
     synth.speak(utterance);
   };
 
+  const skipSpeech = () => { synth?.cancel(); setIsSpeaking(false); };
+
   const toggleListening = async () => {
     if (isListening) {
       mediaRecorderRef.current.stop();
       setIsListening(false);
+      setPhase('Transcribing');
       setProcessing(true);
     } else {
       try {
@@ -97,10 +140,12 @@ export default function InterviewChat({ resumeText, onEnd }) {
       }
     }
   };
+  toggleRef.current = toggleListening;
 
   // Asks the server for the interviewer's next line, given the conversation so far.
   const requestReply = async (history, isSystem = false) => {
     setProcessing(true);
+    setPhase('Thinking');
     setError('');
     lastRequestRef.current = { history, isSystem };
     try {
@@ -117,7 +162,7 @@ export default function InterviewChat({ resumeText, onEnd }) {
       setMessages((prev) => (isSystem ? [aiMsg] : [...prev, aiMsg]));
       speakText(data.reply);
       if (data.reply.toLowerCase().includes('concludes our interview')) {
-        setTimeout(() => { onEndRef.current([...history, aiMsg]); }, 4000);
+        setTimeout(() => { finish([...history, aiMsg]); }, 4000);
       }
     } catch (err) {
       console.error('Chat error:', err);
@@ -143,60 +188,109 @@ export default function InterviewChat({ resumeText, onEnd }) {
   const formatTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
   const lastAi = [...messages].reverse().find((m) => m.sender === 'ai');
-  const turn = Math.min(messages.filter((m) => m.sender === 'ai').length, 12);
-  const status = isListening ? 'Listening' : processing ? 'Thinking' : isSpeaking ? 'Interviewer speaking' : 'Your turn';
+  const turn = Math.min(messages.filter((m) => m.sender === 'ai').length, TOTAL_TURNS);
+  const canEnd = messages.some((m) => m.sender === 'user');
   const live = isListening || isSpeaking;
+  const status = isListening ? 'Recording' : processing ? phase || 'Thinking' : isSpeaking ? 'Interviewer speaking' : 'Your turn';
+  const dot = isListening ? 'bg-bad animate-blink' : processing ? 'bg-warn animate-blink' : isSpeaking ? 'bg-accent animate-blink' : 'bg-accent';
+  disabledRef.current = processing || isSpeaking;
 
   return (
-    <div className="grid min-h-screen bg-deep text-[#E7EFEA] lg:grid-cols-[1fr_360px]">
-      <section className="flex flex-col px-6 py-6 md:px-14">
-        <div className="flex items-center justify-between text-sm text-[#7E9189]">
-          <span className="font-display text-xl text-[#E7EFEA]">GetMock</span>
-          <span>Question {turn} of 12</span>
-          <span className="text-base text-[#E7EFEA]">{formatTime(timeLeft)}</span>
-        </div>
-
-        <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center py-16">
-          <p key={lastAi?.text} className="min-h-[9rem] animate-rise font-display text-[32px] leading-[1.25] md:text-[44px]">
-            {lastAi ? lastAi.text : ''}
-          </p>
-          <div className="mt-12 flex h-10 items-center gap-[3px]" aria-hidden="true">
-            {Array.from({ length: 48 }).map((_, i) => (
-              <span key={i} className={`h-full w-[3px] origin-center rounded-full ${live ? 'animate-bar bg-mint' : 'scale-y-[.12] bg-[#2C3F37]'}`}
-                style={{ animationDelay: `${(i * 79) % 900}ms`, animationDuration: `${0.9 + (i % 5) * 0.17}s` }} />
+    <div className="flex h-[100dvh] flex-col bg-base">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line px-4 md:px-6">
+        <Logo />
+        <div className="hidden items-center gap-3 md:flex" aria-label={`Question ${turn} of ${TOTAL_TURNS}`}>
+          <div className="flex gap-1">
+            {Array.from({ length: TOTAL_TURNS }).map((_, i) => (
+              <span key={i} className={`h-1.5 w-5 rounded-full ${i < turn ? 'bg-accent' : 'bg-fg/15'}`} />
             ))}
           </div>
-          <p role="status" className={`mt-4 text-sm ${live ? 'text-mint' : 'text-[#7E9189]'}`}>{status}</p>
-          {error && (
-            <p role="alert" className="mt-4 max-w-xl text-sm text-red-300">
-              {error}{' '}
-              {lastRequestRef.current && !processing && (
-                <button onClick={retry} className="underline hover:text-white">Retry</button>
-              )}
-            </p>
+          <span className="font-mono text-xs text-mute">{String(turn).padStart(2, '0')}/{TOTAL_TURNS}</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className={`rounded-md border border-line-strong px-2.5 py-1 font-mono text-sm ${timeLeft <= 60 ? 'text-warn' : 'text-fg'}`}>{formatTime(timeLeft)}</span>
+          <button onClick={() => setShowTranscript((v) => !v)} className="btn btn-ghost !px-2.5 !py-1.5 lg:hidden" aria-label="Toggle transcript"><FileText size={15} /></button>
+          {confirmEnd ? (
+            <div className="flex items-center gap-1.5">
+              <button onClick={() => finish(messagesRef.current)} className="btn btn-primary !py-1.5">Get report</button>
+              <button onClick={() => setConfirmEnd(false)} className="btn btn-ghost !px-2.5 !py-1.5" aria-label="Cancel"><X size={15} /></button>
+            </div>
+          ) : (
+            <button onClick={() => setConfirmEnd(true)} disabled={!canEnd} className="btn btn-ghost !py-1.5" title={canEnd ? 'End now and get your report' : 'Answer at least one question first'}>End</button>
           )}
         </div>
+      </header>
 
-        <div className="flex justify-center pb-6">
-          <button onClick={toggleListening} disabled={processing || isSpeaking}
-            className={`btn !px-8 !py-4 !text-base ${isListening ? 'bg-mint text-deep hover:bg-white' : 'bg-[#E7EFEA] text-deep hover:bg-white'}`}>
-            {isListening ? <><Send size={18} /> Submit answer</> : <><Mic size={18} /> Answer</>}
-          </button>
-        </div>
-      </section>
-
-      <aside className="hidden max-h-screen flex-col border-l border-white/10 lg:flex">
-        <h2 className="px-6 py-6 text-sm text-[#7E9189]">Transcript</h2>
-        <div className="flex-1 space-y-6 overflow-y-auto px-6 pb-8">
-          {messages.map((m, i) => (
-            <div key={i}>
-              <div className="text-xs text-[#7E9189]">{m.sender === 'ai' ? 'Interviewer' : 'You'}</div>
-              <p className={`mt-1 text-sm leading-relaxed ${m.sender === 'ai' ? 'text-[#E7EFEA]' : 'text-[#B7C6BE]'}`}>{m.text}</p>
+      <div className="grid min-h-0 flex-1 lg:grid-cols-[1fr_380px]">
+        <main className="flex min-h-0 flex-col px-5 py-6 md:px-12">
+          <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center">
+            <div className="flex items-center gap-2 font-mono text-xs text-mute">
+              <span className={`h-2 w-2 rounded-full ${dot}`} />
+              <span role="status" className={live ? 'text-fg' : ''}>{status}</span>
+              {isListening && <span className="text-bad">{formatTime(recSeconds)}</span>}
             </div>
-          ))}
-          <div ref={messagesEndRef} />
-        </div>
-      </aside>
+
+            <div className="mt-6 min-h-[10rem]">
+              {lastAi ? (
+                <p key={lastAi.text} className="animate-rise text-[26px] font-medium leading-[1.3] tracking-tight md:text-[38px]">{lastAi.text}</p>
+              ) : (
+                <div className="space-y-3" aria-label="Preparing your first question">
+                  {[92, 78, 40].map((w) => <div key={w} className="h-6 animate-blink rounded bg-fg/10" style={{ width: `${w}%` }} />)}
+                </div>
+              )}
+            </div>
+
+            {lastAi && (
+              <div className="mt-4 flex gap-2">
+                <button onClick={() => speakText(lastAi.text)} disabled={isListening || processing || isSpeaking} className="btn btn-ghost !px-3 !py-1.5 !text-xs"><Volume2 size={13} /> Replay</button>
+                {isSpeaking && <button onClick={skipSpeech} className="btn btn-ghost !px-3 !py-1.5 !text-xs"><SkipForward size={13} /> Skip voice</button>}
+              </div>
+            )}
+
+            <div className="mt-10 flex h-10 items-center gap-[3px]" aria-hidden="true">
+              {Array.from({ length: 56 }).map((_, i) => (
+                <span key={i} className={`h-full w-[3px] origin-center rounded-full ${live ? `animate-bar ${isListening ? 'bg-bad' : 'bg-accent'}` : 'scale-y-[.12] bg-fg/15'}`}
+                  style={{ animationDelay: `${(i * 79) % 900}ms`, animationDuration: `${0.9 + (i % 5) * 0.17}s` }} />
+              ))}
+            </div>
+
+            {error && (
+              <p role="alert" className="mt-5 max-w-xl text-sm text-bad">
+                {error}{' '}
+                {lastRequestRef.current && !processing && !isListening && (
+                  <button onClick={retry} className="underline hover:text-fg">Retry</button>
+                )}
+              </p>
+            )}
+          </div>
+
+          <div className="flex flex-col items-center gap-3 pb-2 pt-6">
+            <button onClick={toggleListening} disabled={processing || isSpeaking}
+              className={`btn !px-8 !py-3.5 !text-base ${isListening ? 'bg-bad text-base hover:brightness-110' : 'btn-primary'}`}>
+              {isListening ? <><Send size={17} /> Submit answer</> : <><Mic size={17} /> Answer</>}
+            </button>
+            <p className="text-xs text-mute">Press <span className="kbd">Space</span> to {isListening ? 'submit' : 'start recording'}</p>
+          </div>
+        </main>
+
+        <aside className={`${showTranscript ? 'fixed inset-x-0 bottom-0 top-14 z-30 flex bg-base' : 'hidden'} min-h-0 flex-col border-l border-line bg-surface/40 lg:static lg:z-auto lg:flex`}>
+          <div className="flex items-center justify-between border-b border-line px-5 py-4">
+            <h2 className="text-sm font-medium">Transcript</h2>
+            <span className="font-mono text-xs text-mute">{messages.length} msgs</span>
+          </div>
+          <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5">
+            {messages.length === 0 && <p className="text-sm text-mute">The conversation will appear here.</p>}
+            {messages.map((m, i) => (
+              <div key={i}>
+                <div className={`font-mono text-[11px] uppercase tracking-wider ${m.sender === 'ai' ? 'text-accent' : 'text-mute'}`}>{m.sender === 'ai' ? 'Interviewer' : 'You'}</div>
+                <p className={`mt-1.5 text-sm leading-relaxed ${m.sender === 'ai' ? 'text-fg' : 'text-fg/70'}`}>{m.text}</p>
+              </div>
+            ))}
+            {processing && <p className="animate-blink font-mono text-xs text-mute">{phase || 'Thinking'}…</p>}
+            <div ref={messagesEndRef} />
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
