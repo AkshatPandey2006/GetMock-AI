@@ -1,11 +1,12 @@
 import { useState, useRef } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Check } from 'lucide-react';
 import Landing from './components/Landing';
 import FileUpload from './components/FileUpload';
 import Setup from './components/Setup';
 import InterviewChat from './components/InterviewChat';
 import FeedbackReport from './components/FeedbackReport';
 import Logo from './components/Logo';
+import ThemeToggle from './components/ThemeToggle';
 
 const STEPS = [['upload', 'Resume'], ['setup', 'Setup'], ['interview', 'Interview'], ['feedback', 'Report']];
 
@@ -67,20 +68,26 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      <header className="no-print sticky top-0 z-20 border-b border-line bg-base/80 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
+      <header className="no-print sticky top-3 z-20 px-3 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between rounded-full border border-line bg-surface/85 pl-5 pr-2 backdrop-blur-xl">
           <button onClick={() => reset()} aria-label="Back to home"><Logo /></button>
-          <nav className="hidden items-center gap-5 font-mono text-xs sm:flex" aria-label="Progress">
+
+          <ol className="hidden items-center sm:flex" aria-label="Progress">
             {STEPS.map(([id, label], i) => (
-              <span key={id} className={`flex items-center gap-2 ${i === current ? 'text-fg' : i < current ? 'text-accent' : 'text-mute'}`}>
-                <span className={`h-1.5 w-1.5 rounded-full ${i <= current ? 'bg-accent' : 'bg-fg/20'}`} />
-                0{i + 1} {label}
-              </span>
+              <li key={id} className="flex items-center" aria-current={i === current ? 'step' : undefined}>
+                <span className={`grid h-6 w-6 place-items-center rounded-full text-[11px] font-semibold ${i < current ? 'bg-accent text-on-accent' : i === current ? 'bg-accent/10 text-accent ring-1 ring-accent' : 'text-mute ring-1 ring-line-strong'}`}>
+                  {i < current ? <Check size={12} /> : i + 1}
+                </span>
+                <span className={`ml-2 text-xs ${i === current ? 'font-medium text-fg' : 'text-mute'}`}>{label}</span>
+                {i < STEPS.length - 1 && <span className="mx-3 h-px w-6 bg-line-strong" />}
+              </li>
             ))}
-          </nav>
-          <button onClick={() => reset()} className="flex items-center gap-1.5 text-sm text-mute hover:text-fg">
-            <ArrowLeft size={14} /> Exit
-          </button>
+          </ol>
+
+          <div className="flex items-center gap-1.5">
+            <ThemeToggle />
+            <button onClick={() => reset()} className="btn btn-ghost !py-2"><ArrowLeft size={14} /> Exit</button>
+          </div>
         </div>
       </header>
 

@@ -30,30 +30,31 @@ export default function FileUpload({ onUpload }) {
   };
 
   return (
-    <div className="grid gap-14 pt-12 lg:grid-cols-[1fr_1.1fr] lg:pt-20">
+    <div className="grid items-center gap-14 pt-14 lg:grid-cols-[1fr_1.1fr] lg:gap-20 lg:pt-24">
       <div className="animate-rise">
-        <p className="eyebrow">Step 01 / 04</p>
-        <h1 className="mt-4 text-4xl font-semibold leading-[1.05] tracking-tight md:text-5xl">Drop in your resume.</h1>
-        <p className="mt-5 max-w-md leading-relaxed text-mute">
-          Every question is generated from what you wrote. Specific resumes get specific, harder interviews.
+        <p className="text-sm font-medium text-accent">Step 1 of 4</p>
+        <h1 className="mt-3 font-display text-5xl font-semibold leading-[1] tracking-[-0.04em] md:text-6xl">Drop in your resume.</h1>
+        <p className="mt-5 max-w-md text-lg leading-relaxed text-mute">
+          Every question is generated from what you wrote. A specific resume gets a specific, harder interview.
         </p>
 
-        <ul className="mt-10 max-w-md space-y-3 text-sm">
+        <ul className="mt-9 max-w-md space-y-4 text-[15px]">
           {[
             'Include numbers: latency, users, revenue, scale.',
             'Name your stack. The interviewer will ask why you chose it.',
             'Use a text-based PDF. If you can highlight the words, it works.',
           ].map((t) => (
-            <li key={t} className="flex gap-3 text-mute">
-              <Check size={16} className="mt-0.5 shrink-0 text-accent" /> {t}
+            <li key={t} className="flex gap-3">
+              <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-accent/10 text-accent"><Check size={12} /></span>
+              {t}
             </li>
           ))}
         </ul>
 
-        <dl className="mt-10 max-w-md divide-y divide-line border-y border-line font-mono text-xs">
-          <div className="flex justify-between py-3"><dt className="text-mute">format</dt><dd>12 questions / ~10 min</dd></div>
-          <div className="flex justify-between py-3"><dt className="text-mute">input</dt><dd>voice via microphone</dd></div>
-          <div className="flex justify-between py-3"><dt className="text-mute">storage</dt><dd>nothing saved</dd></div>
+        <dl className="mt-10 max-w-md divide-y divide-line border-y border-line text-sm">
+          <div className="flex justify-between py-3"><dt className="text-mute">Format</dt><dd>12 questions, about 10 minutes</dd></div>
+          <div className="flex justify-between py-3"><dt className="text-mute">Input</dt><dd>Your voice, through the microphone</dd></div>
+          <div className="flex justify-between py-3"><dt className="text-mute">Storage</dt><dd>Nothing is saved</dd></div>
         </dl>
       </div>
 
@@ -61,24 +62,24 @@ export default function FileUpload({ onUpload }) {
         onDragOver={(e) => { e.preventDefault(); setOver(true); }}
         onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); processFile(e.dataTransfer.files[0]); }}
-        className={`relative flex min-h-[400px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed px-8 text-center transition focus-within:border-accent ${over ? 'border-accent bg-accent/5' : 'border-line-strong bg-surface hover:border-accent/60'}`}
+        className={`relative flex min-h-[420px] cursor-pointer flex-col items-center justify-center rounded-[28px] border-2 border-dashed px-8 text-center transition focus-within:border-accent ${over ? 'border-accent bg-accent/5' : 'border-line-strong bg-surface hover:border-accent/60'}`}
       >
         <input type="file" className="sr-only" accept=".pdf,application/pdf" onChange={(e) => processFile(e.target.files[0])} disabled={loading} />
         {loading ? (
           <>
-            <Loader2 size={26} className="animate-spin text-accent" />
-            <p className="mt-5 font-medium">Extracting text</p>
-            <div className="mt-4 h-px w-40 overflow-hidden bg-line-strong">
-              <div className="h-full w-1/3 animate-sweep bg-accent" />
+            <Loader2 size={28} className="animate-spin text-accent" />
+            <p className="mt-5 font-display text-xl font-semibold">Reading your resume</p>
+            <div className="mt-4 h-1 w-44 overflow-hidden rounded-full bg-fg/10">
+              <div className="h-full w-1/3 animate-sweep rounded-full bg-accent" />
             </div>
           </>
         ) : (
           <>
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-line-strong bg-raised">
-              <Upload size={20} className="text-accent" />
+            <div className="grid h-14 w-14 place-items-center rounded-2xl bg-accent text-on-accent">
+              <Upload size={22} />
             </div>
-            <p className="mt-5 text-lg font-medium">Drop your PDF here</p>
-            <p className="mt-1 text-sm text-mute">or click to browse. PDF only, up to {MAX_MB} MB.</p>
+            <p className="mt-6 font-display text-2xl font-semibold tracking-tight">Drop your PDF here</p>
+            <p className="mt-2 text-sm text-mute">or click to browse. PDF only, up to {MAX_MB} MB.</p>
           </>
         )}
         {error && <p role="alert" className="mt-6 max-w-xs text-sm text-bad">{error}</p>}
