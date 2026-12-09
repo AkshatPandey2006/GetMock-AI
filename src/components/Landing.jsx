@@ -323,13 +323,12 @@ function Hero({ onStart }) {
       <div className="mx-auto grid max-w-7xl items-center gap-16 px-5 pb-28 pt-16 md:px-8 md:pt-24 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
         <div>
           <p className="inline-flex items-center gap-2 border border-line-strong px-3 py-1.5 font-mono text-xs text-mute"><span className="h-1.5 w-1.5 bg-accent" /> Free, open source, runs in your browser</p>
-          <h1 className="mt-7 font-display text-[64px] font-extrabold leading-[0.88] tracking-tight md:text-[96px]">Rehearse the interview<br />you&rsquo;re actually getting.</h1>
+          <h1 className="mt-7 font-display text-[64px] font-extrabold leading-[0.88] tracking-tight md:text-[96px]">Rehearse the interview. For FREE!</h1>
           <p className="mt-7 max-w-md text-lg leading-relaxed text-mute">
             Upload your resume. Panelist quizzes you out loud on your own projects, then scores you like a hiring committee.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <button onClick={onStart} className="btn btn-primary !px-6 !py-4"><Mic size={16} /> Start an interview</button>
-            <a href={DEMO} target="_blank" rel="noopener noreferrer" className="btn btn-ghost !px-6 !py-4"><Play size={14} /> Watch the demo</a>
           </div>
           <p className="mt-5 text-sm text-mute">No account. Ten minutes. You&rsquo;ll need a microphone.</p>
         </div>
@@ -671,7 +670,7 @@ export default function Landing({ onStart }) {
         </dl>
       </section>
 
-      <Section id="how" title="From PDF to verdict in ten minutes.">
+      <Section id="how" title="From PDF TO verdict">
         <ol className="grid gap-px border border-line bg-line md:grid-cols-3">
           {STEPS.map(([t, d, tag], i) => (
             <li key={t} className="bg-surface p-8">
@@ -692,7 +691,7 @@ export default function Landing({ onStart }) {
         <ApiExplorer />
       </Section>
 
-      <Section id="stack" className="bg-surface" title="Few parts, none of them hidden." sub="Few dependencies. The interesting parts are written by hand so every behavior can be explained.">
+      <Section id="stack" className="bg-surface" title="Few Parts, none hidden." sub="Few dependencies. The interesting parts are written by hand so every behavior can be explained.">
         <div className="divide-y divide-line border-y border-line">
           {STACK.map(([layer, blurb, items]) => (
             <div key={layer} className="grid gap-6 py-8 md:grid-cols-[220px_1fr]">
@@ -744,7 +743,7 @@ export default function Landing({ onStart }) {
       <section className="bg-accent text-on-accent">
         <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-20 md:flex-row md:items-end md:justify-between md:px-8 md:py-28">
           <div>
-            <h2 className="max-w-2xl font-display text-6xl font-extrabold leading-[0.88] tracking-tight md:text-[104px]">Your next interview starts here.</h2>
+            <h2 className="max-w-2xl font-display text-6xl font-extrabold leading-[0.88] tracking-tight md:text-[104px]">Your interview<br />starts here.</h2>
             <p className="mt-6 max-w-sm text-lg opacity-80">Upload a PDF and give it ten minutes.</p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -766,7 +765,6 @@ export default function Landing({ onStart }) {
             <ul className="mt-4 space-y-2 text-sm text-mute">
               <li><a href={GITHUB} target="_blank" rel="noopener noreferrer" className="hover:text-fg">GitHub</a></li>
               <li><a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="hover:text-fg">Built by Akshat Pandey</a></li>
-              <li><a href={DEMO} target="_blank" rel="noopener noreferrer" className="hover:text-fg">Demo video</a></li>
             </ul>
           </div>
         </div>
