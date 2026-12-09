@@ -2,8 +2,10 @@
 
 # 🎙️ Panelist
 
-**Voice mock interviews built from your own resume.**
-Upload a PDF, answer out loud, get a scored hiring report. Free, no account.
+**Voice mock interviews, built from your resume.**
+Free. No accounts. No installs.
+
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Open%20Panelist-C8FF2E?style=for-the-badge&labelColor=0B0D0E)](https://get-mock-ai.vercel.app/)
 
 </div>
 
