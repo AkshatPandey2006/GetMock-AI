@@ -274,7 +274,7 @@ function ProductWindow() {
           <div className="p-6 sm:p-8">
             <div className="flex items-center gap-3 font-mono text-xs"><Orb size={20} live /> Interviewer speaking</div>
             <p className="mt-6 font-display text-[30px] font-bold leading-[1.02] tracking-tight sm:text-[42px]">
-              You cut p95 latency by 40%. What did you measure, and what did you rule out first?
+              You cut p95 latency by 40%. What did you measure first?
             </p>
             <Bars n={48} className="mt-7 h-8" />
             <div className="mt-7 flex items-center gap-4">
@@ -323,15 +323,15 @@ function Hero({ onStart }) {
       <div className="mx-auto grid max-w-7xl items-center gap-16 px-5 pb-28 pt-16 md:px-8 md:pt-24 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
         <div>
           <p className="inline-flex items-center gap-2 border border-line-strong px-3 py-1.5 font-mono text-xs text-mute"><span className="h-1.5 w-1.5 bg-accent" /> Free, open source, runs in your browser</p>
-          <h1 className="mt-7 font-display text-[64px] font-extrabold leading-[0.88] tracking-tight md:text-[96px]">Rehearse the interview you&rsquo;re actually going to get.</h1>
-          <p className="mt-7 max-w-lg text-lg leading-relaxed text-mute">
-            Upload your resume. Panelist questions you out loud on your own projects for twelve turns, then scores you the way a hiring committee would.
+          <h1 className="mt-7 font-display text-[64px] font-extrabold leading-[0.88] tracking-tight md:text-[96px]">Rehearse the interview<br />you&rsquo;re actually getting.</h1>
+          <p className="mt-7 max-w-md text-lg leading-relaxed text-mute">
+            Upload your resume. Panelist quizzes you out loud on your own projects, then scores you like a hiring committee.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <button onClick={onStart} className="btn btn-primary !px-6 !py-4"><Mic size={16} /> Start an interview</button>
             <a href={DEMO} target="_blank" rel="noopener noreferrer" className="btn btn-ghost !px-6 !py-4"><Play size={14} /> Watch the demo</a>
           </div>
-          <p className="mt-5 text-sm text-mute">No account. About ten minutes. You will need a microphone.</p>
+          <p className="mt-5 text-sm text-mute">No account. Ten minutes. You&rsquo;ll need a microphone.</p>
         </div>
         <ProductWindow />
       </div>
@@ -651,7 +651,7 @@ export default function Landing({ onStart }) {
         </div>
       </div>
 
-      <Section id="product" title="A real interview loop, minus the scheduling." sub="Everything a first-round screen does, tuned for practice: specific questions, spoken answers, honest scoring.">
+      <Section id="product" title="A real interview loop, no scheduling." sub="Everything a first-round screen does, tuned for practice: specific questions, spoken answers, honest scoring.">
         <div className="grid gap-px border border-line bg-line lg:grid-cols-2">
           <Feature title="Questions from your own resume" body="The interviewer picks out your projects, stack choices and claims, then asks about the parts that are easiest to bluff." points={['Reads the PDF you upload', 'Asks about specifics, not generic prompts', 'Harder when your resume is more detailed']}><VisResume /></Feature>
           <Feature title="Speak your answers, hear the follow-up" body="Practice the thing you will actually do. You talk, the interviewer talks back, and the transcript builds beside you." points={['Press Space to start and stop', 'A live transcript, and a replay for any question', 'Nothing is recorded or kept']}><VisVoice /></Feature>
@@ -719,7 +719,7 @@ export default function Landing({ onStart }) {
         </div>
       </Section>
 
-      <Section id="cases" className="bg-surface" title="Made for people with a date on the calendar.">
+      <Section id="cases" className="bg-surface" title="For anyone with a date on the calendar.">
         <div className="grid gap-px border border-line bg-line md:grid-cols-3">
           {CASES.map(([t, d]) => (
             <div key={t} className="bg-base p-8"><h3 className="font-display text-3xl font-bold tracking-tight">{t}</h3><p className="mt-3 leading-relaxed text-mute">{d}</p></div>
@@ -744,8 +744,8 @@ export default function Landing({ onStart }) {
       <section className="bg-accent text-on-accent">
         <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-20 md:flex-row md:items-end md:justify-between md:px-8 md:py-28">
           <div>
-            <h2 className="max-w-3xl font-display text-6xl font-extrabold leading-[0.88] tracking-tight md:text-[104px]">Your next interview starts with this one.</h2>
-            <p className="mt-6 max-w-md text-lg opacity-80">Upload a PDF, grab headphones, and give it ten minutes.</p>
+            <h2 className="max-w-2xl font-display text-6xl font-extrabold leading-[0.88] tracking-tight md:text-[104px]">Your next interview starts here.</h2>
+            <p className="mt-6 max-w-sm text-lg opacity-80">Upload a PDF and give it ten minutes.</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <button onClick={onStart} className="btn !bg-[#0B0D0E] !px-6 !py-4 !text-[#C8FF2E] hover:!brightness-125"><Mic size={16} /> Start an interview</button>
