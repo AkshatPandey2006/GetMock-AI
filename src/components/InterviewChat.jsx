@@ -198,18 +198,18 @@ export default function InterviewChat({ resumeText, onEnd }) {
 
   return (
     <div className="flex h-[100dvh] flex-col bg-base">
-      <header className="flex h-16 shrink-0 items-center justify-between gap-3 px-4 md:px-6">
-        <Logo />
-        <div className="hidden items-center gap-3 rounded-full border border-line bg-surface px-4 py-2 md:flex" aria-label={`Question ${turn} of ${TOTAL_TURNS}`}>
-          <div className="flex gap-1">
+      <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-line px-4 md:px-6">
+        <Logo size={22} />
+        <div className="hidden items-center gap-3 md:flex" aria-label={`Question ${turn} of ${TOTAL_TURNS}`}>
+          <div className="flex gap-[3px]">
             {Array.from({ length: TOTAL_TURNS }).map((_, i) => (
-              <span key={i} className={`h-1.5 w-5 rounded-full ${i < turn ? 'bg-accent' : 'bg-fg/15'}`} />
+              <span key={i} className={`h-2 w-5 ${i < turn ? 'bg-accent' : 'bg-fg/15'}`} />
             ))}
           </div>
-          <span className="text-xs text-mute">Question {turn} of {TOTAL_TURNS}</span>
+          <span className="font-mono text-xs text-mute">Question {turn} of {TOTAL_TURNS}</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className={`rounded-full border border-line-strong bg-surface px-3 py-1.5 font-mono text-sm ${timeLeft <= 60 ? 'text-warn' : 'text-fg'}`}>{formatTime(timeLeft)}</span>
+          <span className={`border border-line-strong px-3 py-1.5 font-mono text-sm ${timeLeft <= 60 ? 'text-warn' : 'text-fg'}`}>{formatTime(timeLeft)}</span>
           <button onClick={() => setShowTranscript((v) => !v)} className="btn btn-ghost !px-2.5 !py-2 lg:hidden" aria-label="Toggle transcript"><FileText size={15} /></button>
           {confirmEnd ? (
             <div className="flex items-center gap-1.5">
@@ -223,37 +223,35 @@ export default function InterviewChat({ resumeText, onEnd }) {
         </div>
       </header>
 
-      <div className="grid min-h-0 flex-1 lg:grid-cols-[1fr_400px]">
-        <main className="flex min-h-0 flex-col px-5 py-6 md:px-12">
-          <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center">
+      <div className="grid min-h-0 flex-1 lg:grid-cols-[1fr_380px]">
+        <main className="flex min-h-0 flex-col px-5 py-6 md:px-14">
+          <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center">
             <div className="flex items-center gap-3">
-              <Orb size={34} live={live || processing} />
-              <div>
-                <div role="status" className="text-sm font-medium leading-none">{status}</div>
-                {isListening && <div className="mt-1.5 font-mono text-xs text-bad">{formatTime(recSeconds)}</div>}
-              </div>
+              <Orb size={22} live={live || processing} />
+              <div role="status" className="font-mono text-sm">{status}</div>
+              {isListening && <div className="font-mono text-sm text-bad">{formatTime(recSeconds)}</div>}
             </div>
 
-            <div className="mt-7 min-h-[10rem]">
+            <div className="mt-8 min-h-[10rem]">
               {lastAi ? (
-                <p key={lastAi.text} className="animate-rise font-display text-[28px] font-semibold leading-[1.18] tracking-[-0.025em] md:text-[44px]">{lastAi.text}</p>
+                <p key={lastAi.text} className="animate-rise font-display text-[38px] font-bold leading-[1] tracking-tight md:text-[68px]">{lastAi.text}</p>
               ) : (
                 <div className="space-y-3" aria-label="Preparing your first question">
-                  {[92, 78, 40].map((w) => <div key={w} className="h-7 animate-blink rounded-lg bg-fg/10" style={{ width: `${w}%` }} />)}
+                  {[92, 78, 40].map((w) => <div key={w} className="h-9 animate-blink bg-fg/10" style={{ width: `${w}%` }} />)}
                 </div>
               )}
             </div>
 
             {lastAi && (
-              <div className="mt-5 flex gap-2">
+              <div className="mt-6 flex gap-2">
                 <button onClick={() => speakText(lastAi.text)} disabled={isListening || processing || isSpeaking} className="btn btn-ghost !px-3.5 !py-1.5 !text-xs"><Volume2 size={13} /> Replay</button>
                 {isSpeaking && <button onClick={skipSpeech} className="btn btn-ghost !px-3.5 !py-1.5 !text-xs"><SkipForward size={13} /> Skip voice</button>}
               </div>
             )}
 
             <div className="mt-10 flex h-10 items-center gap-[3px]" aria-hidden="true">
-              {Array.from({ length: 56 }).map((_, i) => (
-                <span key={i} className={`h-full w-[3px] origin-center rounded-full ${live ? `animate-bar ${isListening ? 'bg-bad' : 'bg-accent'}` : 'scale-y-[.12] bg-fg/15'}`}
+              {Array.from({ length: 64 }).map((_, i) => (
+                <span key={i} className={`h-full w-[3px] origin-center ${live ? `animate-bar ${isListening ? 'bg-bad' : 'bg-accent'}` : 'scale-y-[.12] bg-fg/15'}`}
                   style={{ animationDelay: `${(i * 79) % 900}ms`, animationDuration: `${0.9 + (i % 5) * 0.17}s` }} />
               ))}
             </div>
@@ -262,41 +260,41 @@ export default function InterviewChat({ resumeText, onEnd }) {
               <p role="alert" className="mt-5 max-w-xl text-sm text-bad">
                 {error}{' '}
                 {lastRequestRef.current && !processing && !isListening && (
-                  <button onClick={retry} className="font-medium underline hover:text-fg">Retry</button>
+                  <button onClick={retry} className="font-semibold underline hover:text-fg">Retry</button>
                 )}
               </p>
             )}
           </div>
 
-          <div className="flex flex-col items-center gap-3 pb-2 pt-6">
+          <div className="flex flex-col items-center gap-2.5 pb-2 pt-6">
             <button
               onClick={toggleListening}
               disabled={processing || isSpeaking}
               aria-label={isListening ? 'Submit answer' : 'Answer'}
-              className={`relative grid h-[76px] w-[76px] place-items-center rounded-full transition disabled:cursor-not-allowed disabled:opacity-40 ${isListening ? 'bg-bad text-white' : 'bg-accent text-on-accent hover:scale-105'}`}
+              className={`relative grid h-[84px] w-[84px] place-items-center rounded transition disabled:cursor-not-allowed disabled:opacity-40 ${isListening ? 'bg-bad text-white' : 'bg-accent text-on-accent hover:brightness-110'}`}
             >
-              {isListening && <span className="absolute inset-0 animate-ring rounded-full bg-bad/40" />}
-              {isListening ? <Send size={24} className="relative" /> : <Mic size={26} className="relative" />}
+              {isListening && <span className="absolute inset-0 animate-ring rounded bg-bad/40" />}
+              {isListening ? <Send size={26} className="relative" /> : <Mic size={28} className="relative" />}
             </button>
-            <p className="text-sm font-medium">{isListening ? 'Submit answer' : 'Answer'}</p>
+            <p className="text-sm font-semibold">{isListening ? 'Submit answer' : 'Answer'}</p>
             <p className="text-xs text-mute">Press <span className="kbd">Space</span> to {isListening ? 'submit' : 'start recording'}</p>
           </div>
         </main>
 
-        <aside className={`${showTranscript ? 'fixed inset-x-0 bottom-0 top-16 z-30 flex bg-base' : 'hidden'} min-h-0 flex-col bg-surface lg:static lg:z-auto lg:m-4 lg:ml-0 lg:flex lg:rounded-3xl lg:border lg:border-line`}>
+        <aside className={`${showTranscript ? 'fixed inset-x-0 bottom-0 top-12 z-30 flex bg-base' : 'hidden'} min-h-0 flex-col border-line bg-surface lg:static lg:z-auto lg:flex lg:border-l`}>
           <div className="flex items-center justify-between border-b border-line px-5 py-4">
-            <h2 className="text-sm font-medium">Transcript</h2>
-            <span className="text-xs text-mute">{messages.length} {messages.length === 1 ? 'message' : 'messages'}</span>
+            <h2 className="text-sm font-semibold">Transcript</h2>
+            <span className="font-mono text-xs text-mute">{messages.length} {messages.length === 1 ? 'message' : 'messages'}</span>
           </div>
           <div className="flex-1 space-y-4 overflow-y-auto px-5 py-5">
             {messages.length === 0 && <p className="text-sm text-mute">The conversation will appear here.</p>}
             {messages.map((m, i) => (
               <div key={i} className={m.sender === 'ai' ? 'mr-6' : 'ml-6'}>
-                <div className={`mb-1 text-[11px] font-medium text-mute ${m.sender === 'ai' ? '' : 'text-right'}`}>{m.sender === 'ai' ? 'Interviewer' : 'You'}</div>
-                <p className={`rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${m.sender === 'ai' ? 'rounded-tl-md bg-raised' : 'rounded-tr-md bg-accent text-on-accent'}`}>{m.text}</p>
+                <div className={`mb-1 font-mono text-[11px] text-mute ${m.sender === 'ai' ? '' : 'text-right'}`}>{m.sender === 'ai' ? 'Interviewer' : 'You'}</div>
+                <p className={`rounded px-4 py-2.5 text-sm leading-relaxed ${m.sender === 'ai' ? 'bg-raised' : 'bg-accent text-on-accent'}`}>{m.text}</p>
               </div>
             ))}
-            {processing && <p className="animate-blink text-xs text-mute">{phase || 'Thinking'}…</p>}
+            {processing && <p className="animate-blink font-mono text-xs text-mute">{phase || 'Thinking'}…</p>}
             <div ref={messagesEndRef} />
           </div>
         </aside>

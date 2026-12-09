@@ -68,30 +68,32 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      <header className="no-print sticky top-3 z-20 px-3 sm:px-6">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between rounded-full border border-line bg-surface/85 pl-5 pr-2 backdrop-blur-xl">
-          <button onClick={() => reset()} aria-label="Back to home"><Logo /></button>
+      <header className="no-print sticky top-0 z-20 border-b border-line bg-base/90 backdrop-blur">
+        <div className="mx-auto flex h-12 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <button onClick={() => reset()} aria-label="Back to home"><Logo size={22} /></button>
 
-          <ol className="hidden items-center sm:flex" aria-label="Progress">
+          <ol className="hidden h-12 items-stretch sm:flex" aria-label="Progress">
             {STEPS.map(([id, label], i) => (
-              <li key={id} className="flex items-center" aria-current={i === current ? 'step' : undefined}>
-                <span className={`grid h-6 w-6 place-items-center rounded-full text-[11px] font-semibold ${i < current ? 'bg-accent text-on-accent' : i === current ? 'bg-accent/10 text-accent ring-1 ring-accent' : 'text-mute ring-1 ring-line-strong'}`}>
-                  {i < current ? <Check size={12} /> : i + 1}
-                </span>
-                <span className={`ml-2 text-xs ${i === current ? 'font-medium text-fg' : 'text-mute'}`}>{label}</span>
-                {i < STEPS.length - 1 && <span className="mx-3 h-px w-6 bg-line-strong" />}
+              <li
+                key={id}
+                aria-current={i === current ? 'step' : undefined}
+                className={`flex items-center gap-2 border-b-2 px-4 font-mono text-xs ${i === current ? 'border-accent text-fg' : i < current ? 'border-transparent text-fg' : 'border-transparent text-mute'}`}
+              >
+                <span className={i === current ? 'text-accent' : ''}>{String(i + 1).padStart(2, '0')}</span>
+                {label}
+                {i < current && <Check size={12} className="text-accent" />}
               </li>
             ))}
           </ol>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <ThemeToggle />
             <button onClick={() => reset()} className="btn btn-ghost !py-2"><ArrowLeft size={14} /> Exit</button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-6 pb-24">
+      <main className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
         {stage === 'upload' && <FileUpload onUpload={handleUpload} />}
         {stage === 'setup' && <Setup resume={resume} onBack={() => setStage('upload')} onStart={handleStart} />}
         {stage === 'feedback' && (

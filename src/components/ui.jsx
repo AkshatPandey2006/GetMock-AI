@@ -3,9 +3,9 @@
 export function Orb({ size = 28, live = false, className = '' }) {
   return (
     <span className={`relative inline-block shrink-0 ${className}`} style={{ width: size, height: size }} aria-hidden="true">
-      {live && <span className="absolute inset-0 animate-ring rounded-full bg-accent/40" />}
-      <span className="absolute inset-0 rounded-full bg-accent" />
-      <span className="absolute left-[27%] top-[23%] h-[22%] w-[22%] rounded-full bg-on-accent/50" />
+      {live && <span className="absolute inset-0 animate-ring rounded bg-accent/40" />}
+      <span className="absolute inset-0 rounded bg-accent" />
+      <span className="absolute inset-[32%] rounded-[1px] bg-on-accent" />
     </span>
   );
 }
@@ -16,7 +16,7 @@ export function Bars({ n = 40, live = true, className = 'h-10', color = 'bg-acce
       {Array.from({ length: n }).map((_, i) => (
         <span
           key={i}
-          className={`h-full w-[3px] origin-center rounded-full ${live ? `animate-bar ${color}` : 'scale-y-[.15] bg-fg/20'}`}
+          className={`h-full w-[3px] origin-center ${live ? `animate-bar ${color}` : 'scale-y-[.12] bg-fg/20'}`}
           style={{ animationDelay: `${(i * 79) % 900}ms`, animationDuration: `${0.9 + (i % 5) * 0.17}s` }}
         />
       ))}
@@ -26,9 +26,9 @@ export function Bars({ n = 40, live = true, className = 'h-10', color = 'bg-acce
 
 export function Ticks({ done, total = 12 }) {
   return (
-    <div className="flex gap-1" aria-hidden="true">
+    <div className="flex gap-[3px]" aria-hidden="true">
       {Array.from({ length: total }).map((_, i) => (
-        <span key={i} className={`h-1.5 w-4 rounded-full ${i < done ? 'bg-accent' : 'bg-fg/15'}`} />
+        <span key={i} className={`h-2 w-3.5 ${i < done ? 'bg-accent' : 'bg-fg/15'}`} />
       ))}
     </div>
   );

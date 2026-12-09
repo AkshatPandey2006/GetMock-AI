@@ -67,45 +67,43 @@ export default function Setup({ resume, onBack, onStart }) {
   }[mic];
 
   return (
-    <div className="grid gap-12 pt-14 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:pt-20">
+    <div className="grid gap-12 pt-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:pt-20">
       <section className="animate-rise">
-        <p className="text-sm font-medium text-accent">Step 2 of 4</p>
-        <h1 className="mt-3 font-display text-5xl font-semibold leading-[1] tracking-[-0.04em] md:text-6xl">Check what we read.</h1>
-        <p className="mt-5 max-w-lg text-lg leading-relaxed text-mute">This is the text the interviewer will question you on. If something is missing, fix the PDF and upload it again.</p>
+        <p className="label">Step 2 of 4 &middot; Setup</p>
+        <h1 className="mt-4 font-display text-6xl font-extrabold leading-[0.9] tracking-tight md:text-8xl">Check what we read.</h1>
+        <p className="mt-6 max-w-lg text-lg leading-relaxed text-mute">This is the text the interviewer will question you on. If something is missing, fix the PDF and upload it again.</p>
 
-        <div className="mt-8 overflow-hidden rounded-2xl bg-white text-[#14162B] ring-1 ring-black/10">
-          <div className="flex items-center justify-between gap-4 border-b border-black/10 px-5 py-3.5">
-            <span className="truncate text-sm font-medium">{resume.name || 'resume.pdf'}</span>
-            <div className="flex shrink-0 items-center gap-4 text-xs text-[#6B7088]">
+        <div className="mt-8 overflow-hidden border border-line bg-white text-[#14171A]">
+          <div className="flex items-center justify-between gap-4 border-b border-black/10 bg-[#F1F3F2] px-5 py-3">
+            <span className="truncate font-mono text-xs">{resume.name || 'resume.pdf'}</span>
+            <div className="flex shrink-0 items-center gap-4 font-mono text-xs text-[#5C6663]">
               <span>{words} words</span>
-              <button onClick={onBack} className="font-medium text-[#2648FF] underline-offset-4 hover:underline">Replace</button>
+              <button onClick={onBack} className="font-medium text-[#2F5E00] underline-offset-4 hover:underline">Replace</button>
             </div>
           </div>
-          <pre className="max-h-[420px] overflow-y-auto whitespace-pre-wrap p-5 font-mono text-xs leading-relaxed text-[#3A3E57]">{preview}{resume.text.length > 3000 ? '\n…' : ''}</pre>
+          <pre className="max-h-[420px] overflow-y-auto whitespace-pre-wrap p-5 font-mono text-xs leading-relaxed text-[#2A3230]">{preview}{resume.text.length > 3000 ? '\n…' : ''}</pre>
         </div>
-        {words < 80 && (
-          <p className="mt-3 text-sm text-warn">That is a short resume. Expect more generic questions.</p>
-        )}
+        {words < 80 && <p className="mt-3 text-sm text-warn">That is a short resume. Expect more generic questions.</p>}
       </section>
 
-      <section className="space-y-4 lg:pt-[8.5rem]">
+      <section className="space-y-3 lg:pt-[9.5rem]">
         <div className="card p-5">
-          <label htmlFor="role" className="text-sm font-medium">Target role <span className="font-normal text-mute">(optional)</span></label>
+          <label htmlFor="role" className="text-sm font-semibold">Target role <span className="font-normal text-mute">(optional)</span></label>
           <input
             id="role" value={role} onChange={(e) => setRole(e.target.value)} maxLength={80}
             placeholder="e.g. Backend engineer, new grad"
-            className="mt-3 w-full rounded-xl border border-line-strong bg-base px-4 py-3 text-sm placeholder:text-mute/60 focus:border-accent focus:outline-none"
+            className="mt-3 w-full rounded border border-line-strong bg-base px-4 py-3 text-sm placeholder:text-mute/60 focus:border-accent focus:outline-none"
           />
         </div>
 
         <div className="card p-5">
-          <p className="text-sm font-medium">Difficulty</p>
-          <div className="mt-3 grid grid-cols-2 gap-2" role="group" aria-label="Difficulty">
+          <p className="text-sm font-semibold">Difficulty</p>
+          <div className="mt-3 grid grid-cols-2 border border-line-strong" role="group" aria-label="Difficulty">
             {[['standard', 'Standard', 'Conversational probing'], ['tough', 'Tough', 'Pushes back on vague answers']].map(([id, name, desc]) => (
               <button key={id} onClick={() => setLevel(id)} aria-pressed={level === id}
-                className={`rounded-xl border p-3.5 text-left transition ${level === id ? 'border-accent bg-accent/10' : 'border-line-strong hover:bg-fg/5'}`}>
-                <div className="text-sm font-medium">{name}</div>
-                <div className="mt-0.5 text-xs text-mute">{desc}</div>
+                className={`p-3.5 text-left transition ${level === id ? 'bg-accent text-on-accent' : 'hover:bg-fg/5'}`}>
+                <div className="text-sm font-semibold">{name}</div>
+                <div className={`mt-0.5 text-xs ${level === id ? 'opacity-80' : 'text-mute'}`}>{desc}</div>
               </button>
             ))}
           </div>
@@ -113,24 +111,20 @@ export default function Setup({ resume, onBack, onStart }) {
 
         <div className="card p-5">
           <div className="flex items-center justify-between">
-            <p className="flex items-center gap-2 text-sm font-medium">
-              Microphone {heard && <Check size={14} className="text-good" />}
-            </p>
+            <p className="flex items-center gap-2 text-sm font-semibold">Microphone {heard && <Check size={14} className="text-good" />}</p>
             {mic === 'listening'
               ? <button onClick={stopMic} className="btn btn-ghost !py-1.5">Stop</button>
               : <button onClick={testMic} className="btn btn-ghost !py-1.5"><Mic size={14} /> Test mic</button>}
           </div>
-          <div className="mt-4 flex h-6 items-center gap-[3px]" aria-hidden="true">
+          <div className="mt-4 flex h-7 items-stretch gap-[3px]" aria-hidden="true">
             {Array.from({ length: 32 }).map((_, i) => (
-              <span key={i} className={`h-full w-1 rounded-full transition-colors ${mic === 'listening' && i / 32 < level01 ? 'bg-accent' : 'bg-fg/15'}`} />
+              <span key={i} className={`flex-1 transition-colors ${mic === 'listening' && i / 32 < level01 ? (i > 26 ? 'bg-bad' : 'bg-accent') : 'bg-fg/15'}`} />
             ))}
           </div>
-          <p className={`mt-3 text-xs ${mic === 'denied' || mic === 'unsupported' ? 'text-bad' : 'text-mute'}`}>{micMessage}</p>
+          <p className={`mt-3 font-mono text-xs ${mic === 'denied' || mic === 'unsupported' ? 'text-bad' : 'text-mute'}`}>{micMessage}</p>
         </div>
 
-        <button onClick={start} className="btn btn-primary w-full !py-4 !text-base">
-          <Mic size={17} /> Start the interview
-        </button>
+        <button onClick={start} className="btn btn-primary w-full !py-4 !text-sm"><Mic size={17} /> Start the interview</button>
         <p className="text-center text-xs text-mute">Use headphones so your mic does not pick up the interviewer&rsquo;s voice.</p>
       </section>
     </div>

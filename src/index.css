@@ -2,35 +2,32 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Light is the default theme. Tokens are space-separated RGB channels so Tailwind's /alpha modifiers work. */
+/* Light theme tokens. The app ships dark by default (html has class="dark").
+   Tokens are space-separated RGB channels so Tailwind's /alpha modifiers work. */
 :root {
-  --base: 247 248 252;
-  --surface: 255 255 255;
-  --raised: 238 240 248;
-  --fg: 13 15 38;
-  --mute: 90 95 124;
-  --accent: 38 72 255;
-  --accent2: 255 214 61;
+  --base: 238 241 240;
+  --surface: 249 250 249;
+  --raised: 226 230 229;
+  --fg: 14 17 18;
+  --mute: 92 102 99;
+  --accent: 52 98 0;
   --on-accent: 255 255 255;
-  --good: 12 140 94;
-  --warn: 190 98 0;
-  --bad: 210 38 52;
-  --shadow: 20 30 90;
+  --good: 16 128 84;
+  --warn: 168 98 0;
+  --bad: 196 48 40;
 }
 
 .dark {
-  --base: 8 10 22;
-  --surface: 15 18 36;
-  --raised: 25 29 54;
-  --fg: 236 238 252;
-  --mute: 146 152 184;
-  --accent: 124 151 255;
-  --accent2: 255 214 61;
-  --on-accent: 8 10 22;
-  --good: 52 211 153;
-  --warn: 251 170 60;
-  --bad: 255 120 125;
-  --shadow: 0 0 0;
+  --base: 11 13 14;
+  --surface: 18 21 22;
+  --raised: 28 32 34;
+  --fg: 232 235 234;
+  --mute: 135 145 142;
+  --accent: 200 255 46;
+  --on-accent: 11 13 14;
+  --good: 80 220 150;
+  --warn: 255 184 77;
+  --bad: 255 107 95;
 }
 
 /* Reports always print in light mode, whatever theme is on screen */
@@ -38,23 +35,23 @@
   :root, .dark {
     --base: 255 255 255;
     --surface: 255 255 255;
-    --raised: 240 241 247;
-    --fg: 13 15 38;
-    --mute: 90 95 124;
-    --accent: 38 72 255;
+    --raised: 240 242 241;
+    --fg: 14 17 18;
+    --mute: 92 102 99;
+    --accent: 52 98 0;
     --on-accent: 255 255 255;
-    --good: 12 140 94;
-    --warn: 190 98 0;
-    --bad: 210 38 52;
+    --good: 16 128 84;
+    --warn: 168 98 0;
+    --bad: 196 48 40;
   }
   .no-print { display: none !important; }
 }
 
 @layer base {
-  html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
+  html { scroll-behavior: smooth; scroll-padding-top: 4rem; }
   html.dark { color-scheme: dark; }
-  body { @apply bg-base text-fg font-sans antialiased; font-variant-numeric: tabular-nums; }
-  ::selection { background: rgb(var(--accent) / 0.25); }
+  body { @apply bg-base font-sans text-fg antialiased; font-variant-numeric: tabular-nums; }
+  ::selection { background: rgb(var(--accent) / 0.3); }
   :focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -63,30 +60,36 @@
 }
 
 @layer components {
-  .btn { @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-medium transition duration-200 active:scale-[.98] disabled:pointer-events-none disabled:opacity-40; }
+  .btn { @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded px-5 py-3 font-mono text-[13px] font-medium transition duration-150 active:translate-y-px disabled:pointer-events-none disabled:opacity-40; }
   .btn-primary { @apply bg-accent text-on-accent hover:brightness-110; }
-  .btn-ghost { @apply border border-line-strong bg-surface text-fg hover:border-fg/40; }
-  .card { @apply rounded-2xl border border-line bg-surface; }
-  .kbd { @apply rounded-md border border-line-strong bg-raised px-1.5 py-0.5 font-mono text-[11px] text-fg; }
+  .btn-ghost { @apply border border-line-strong bg-transparent text-fg hover:border-fg hover:bg-fg/5; }
+  .card { @apply rounded border border-line bg-surface; }
+  .kbd { @apply rounded border border-line-strong bg-raised px-1.5 py-0.5 font-mono text-[11px] text-fg; }
+  .label { @apply font-mono text-xs text-mute; }
 
-  /* Highlighter pen: the product marks the claims on your resume that it will ask about. */
+  /* Highlighter pen: marks the claims on a resume that the interviewer will ask about. */
   .marker {
-    background-image: linear-gradient(rgb(var(--accent2) / 0.9), rgb(var(--accent2) / 0.9));
+    background-image: linear-gradient(#d6ff3f, #d6ff3f);
     background-repeat: no-repeat;
     background-position: 0 88%;
-    background-size: 100% 64%;
-    color: #14162b;
+    background-size: 100% 70%;
+    color: #10130a;
     padding: 0 2px;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }
-  .marker-anim { animation: mark 0.9s 0.5s cubic-bezier(.2, .7, .2, 1) both; }
+  .marker-anim { animation: mark 0.9s 0.6s cubic-bezier(.2, .7, .2, 1) both; }
 
-  /* Code panels stay dark in both themes, like a terminal */
-  .code-surface { background: #0c0e1d; color: #d9dcf2; border-color: rgb(255 255 255 / 0.08); }
+  /* Code panels stay dark in both themes */
+  .code-surface { background: #070909; color: #d6dbd9; border-color: rgb(255 255 255 / 0.1); }
+}
+
+@layer utilities {
+  /* Archivo's width axis: tall, condensed headlines */
+  .font-display { font-stretch: 72%; }
 }
 
 @keyframes mark {
-  from { background-size: 0% 64%; }
-  to { background-size: 100% 64%; }
+  from { background-size: 0% 70%; }
+  to { background-size: 100% 70%; }
 }
