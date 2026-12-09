@@ -303,6 +303,7 @@ Licensed under the **MIT License**. See [LICENSE](./LICENSE). Copyright © 2026 
 
 **Akshat Pandey**
 
+- 🌐 Portfolio: [akshatpandeyportfolio.netlify.app](https://akshatpandeyportfolio.netlify.app/)
 - 💼 LinkedIn: [akshatpandey2006](https://www.linkedin.com/in/akshatpandey2006/)
 - 💻 GitHub: [@AkshatPandey2006](https://github.com/AkshatPandey2006)
 
